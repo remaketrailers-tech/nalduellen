@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Nålduellen</title>
-<meta name="theme-color" content="#0c4f7c">
+<meta name="theme-color" content="#b4d5df">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Nålduellen">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -16,9 +16,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: brädspelskväll – glad, tydlig, lite larvig
-   IDEA: en färgglad skolkarta på väggen där två spelare sticker in knappnålar
-   PICTURE: kartan i fullskärm: landmassor som tjocka plattor med kant och skugga, grunt vatten runt kusterna, vågor, kompassros, 3D-nålar
-   COLOUR and TYPE: havsblått, upphöjda sandfärgade landmassor utan gränser, korall mot solgul, mintgröna knappar; Baloo 2 + Outfit
+   IDEA: en gammal skolglob på en träfot där två spelare sticker in knappnålar
+   PICTURE: en snurrbar glob – gräddvitt hav, karamellfärgade kontinenter, ljus uppifrån vänster, träfot
+   COLOUR and TYPE: ljust himmelsblå bakgrund, gräddvit glob, korall mot solgul, mintgröna knappar; Baloo 2 + Outfit
    LAYOUT: spelarkort överst, lutat frågekort, åtgärdsrad nederst, resultatark nerifrån */
 :root{color-scheme:light dark;--sea1:light-dark(#2a9bd0,#0e3550);--sea2:light-dark(#0c4f7c,#061624);--shal:light-dark(#7cc8e8,#1d5674);--edge:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.18));--card:light-dark(#ffffff,#152532);--ink:light-dark(#1b2633,#eef3f6);--mute:light-dark(#617181,#9fb0bb);--p0:#ff5a4a;--p1:#ffc21a;--goal:#00d1ff;--act:#14c39a;--actd:#0c8f70;--line:light-dark(rgba(27,38,51,.12),rgba(255,255,255,.12))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -60,20 +60,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--goal);outline-o
 </header>
 
 <style>
-#mapwrap{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 35%,var(--sea1),var(--sea2))}
-#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:crosshair}
-.shal{fill:var(--shal);stroke:var(--shal);stroke-width:12px;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.75}
-#lp{fill-rule:evenodd}
-.shd{fill:rgba(0,18,40,.38)}
-.ex{fill:light-dark(#b88f4e,#18232b)}.ex2{fill:light-dark(#9c7438,#121b21)}
-.top{fill:url(#lg);stroke:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.22));stroke-width:1.3px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
-.hit{fill:var(--goal);fill-opacity:.7;stroke:#fff;stroke-width:3px;vector-effect:non-scaling-stroke;stroke-linejoin:round;fill-rule:evenodd}
-.s1{stop-color:light-dark(#fbefcf,#4d5f6b)}.s2{stop-color:light-dark(#efd9a2,#3b4a54)}.s3{stop-color:light-dark(#e2c47f,#2e3b44)}
-#mapwrap::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 80px rgba(0,10,30,.45),inset 0 10px 18px -8px rgba(0,0,0,.35)}
-.gr{stroke:rgba(255,255,255,.13);stroke-width:1px;vector-effect:non-scaling-stroke;fill:none;stroke-dasharray:4 6}
-.riv{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.reg{fill:rgba(255,255,255,.12);stroke:#fff;stroke-width:3px;stroke-dasharray:10 8;vector-effect:non-scaling-stroke}
-.dash{stroke-width:3;stroke-dasharray:2 7;stroke-linecap:round;fill:none}
+#mapwrap{position:relative;overflow:hidden;background:radial-gradient(90% 70% at 50% 42%,light-dark(#f6fbfc,#24363f),light-dark(#b4d5df,#0b141a))}
+#globe{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}
+#globe:active{cursor:grabbing}
+#ovl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .drop{animation:drop .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes drop{from{transform:translateY(-46px);opacity:0}to{transform:none;opacity:1}}
 .q{position:absolute;left:50%;top:14px;transform:translateX(-50%) rotate(-1.2deg);width:min(90%,440px);background:var(--card);border-radius:20px;padding:10px 18px 14px;box-shadow:0 6px 0 rgba(0,0,0,.18),0 18px 34px rgba(0,0,0,.25);text-align:center;pointer-events:none}
@@ -87,23 +77,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--goal);outline-o
 .zoom{position:absolute;right:12px;bottom:14px;display:flex;flex-direction:column;gap:10px}
 .zoom button{width:48px;height:48px;background:var(--card);color:var(--ink);font-size:24px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.22)}
 .zoom button.w{font-size:12px}
-.compass{position:absolute;left:10px;bottom:12px;width:74px;height:74px;pointer-events:none;opacity:.9}
 .net{position:absolute;left:50%;transform:translateX(-50%);top:150px;max-width:90%;background:#1b2633;color:#fff;border-radius:12px;padding:8px 14px;font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .net[hidden]{display:none}
 </style>
 <main id="mapwrap">
-  <svg id="map" xmlns="http://www.w3.org/2000/svg" aria-label="Världskarta – tryck för att placera din nål">
-    <defs>
-      <path id="lp"/>
-      <linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="600" y2="1560"><stop offset="0" class="s1"/><stop offset=".5" class="s2"/><stop offset="1" class="s3"/></linearGradient>
-      <pattern id="waves" width="90" height="60" patternUnits="userSpaceOnUse"><path d="M8 18q7-7 14 0t14 0M52 46q7-7 14 0t14 0" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="2.4" stroke-linecap="round"/></pattern>
-    </defs>
-    <g id="world"><rect x="-3600" y="-200" width="10800" height="2000" fill="url(#waves)"/><g id="grat"></g><use href="#lp" class="shal"/><use href="#lp" class="shd" id="sh"/><use href="#lp" class="ex2" id="e3"/><use href="#lp" class="ex" id="e2"/><use href="#lp" class="ex" id="e1"/><use href="#lp" class="top"/><g id="regL"></g><g id="goalL"></g></g>
-    <g id="ovl"></g>
-  </svg>
-  <svg class="compass" viewBox="-40 -40 80 80" aria-hidden="true"><circle r="30" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/><path d="M0-34 7 0 0 34-7 0Z" fill="rgba(255,255,255,.35)"/><path d="M0-34 7 0H-7Z" fill="#ff5a4a"/><path d="M-34 0 0-6 34 0 0 6Z" fill="rgba(255,255,255,.45)"/><circle r="4" fill="#fff"/><text y="-21" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" font-family="Outfit,sans-serif" dy="-15">N</text></svg>
+  <canvas id="globe" aria-label="Jordglob – dra för att snurra, nyp för att zooma, tryck för att sätta din nål"></canvas>
+  <svg id="ovl" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
   <div class="q" id="qcard" hidden><span class="badge" id="qb"><svg viewBox="0 0 24 24" id="qi"></svg><span id="qcat">Flod</span></span><h1 id="qname">Nilen</h1><div class="hintl" id="hintl" hidden>Ledtråd</div></div>
-  <div class="zoom"><button id="zin" aria-label="Zooma in">+</button><button id="zout" aria-label="Zooma ut">−</button><button class="w" id="zall" aria-label="Visa hela kartan">Hela</button></div>
+  <div class="zoom"><button id="zin" aria-label="Zooma in">+</button><button id="zout" aria-label="Zooma ut">−</button><button class="w" id="zall" aria-label="Visa hela globen">Hela</button></div>
   <div class="net" id="net" hidden></div>
 </main>
 
@@ -241,11 +222,12 @@ input{font:inherit;font-size:16px;padding:10px 12px;border-radius:14px;border:2p
 <canvas id="fx"></canvas>
 
 <script src="config.js"></script>
+<script src="d3-array.min.js"></script>
+<script src="d3-geo.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const K=10,WW=3600,WH=1560;
 
 /* Frågor: [kategori, namn, plats]. Plats = [lat,lon], en lista av punkter (linje) eller ett landnamn i kartdatan */
 const Q=[
@@ -295,50 +277,113 @@ function regionOf(lat,lon){
   return 'Asien';
 }
 
-/* ---------- karta ---------- */
-const svg=$('map'),world=$('world'),ovl=$('ovl'),goalL=$('goalL'),regL=$('regL');
-let C={},vw=1,vh=1,k=1,kmin=1,kmax=60,tx=0,ty=0;
-const toXY=(lat,lon)=>[(lon+180)*K,(90-lat)*K];
-const scr=(lat,lon)=>{const [x,y]=toXY(lat,lon);return [tx+k*x,ty+k*y]};
-{let g='';for(let lon=-180;lon<=180;lon+=30)g+=`M${(lon+180)*K} 0V${WH}`;for(let lat=60;lat>=-60;lat-=30)g+=`M0 ${(90-lat)*K}H${WW}`;$('grat').innerHTML=`<path class="gr" d="${g}"/>`;}
+/* ---------- glob ---------- */
+const cv=$('globe'),ctx=cv.getContext('2d'),ovl=$('ovl'),wrap=$('mapwrap');
+let C={},LAND=null,W=1,H=1,DPR=1,r0=100,V={lon:12,lat:24,R:100,cy:100},anim=null,inert=null;
+const proj=d3.geoOrthographic().clipAngle(90).precision(.35);
+const path=d3.geoPath(proj,ctx);
+const GRAT=d3.geoGraticule10(),EQ={type:'LineString',coordinates:[[-180,0],[-90,0],[0,0],[90,0],[180,0]]};
+const ll=(lat,lon)=>[lon,lat];
+function size(){const r=wrap.getBoundingClientRect();W=r.width||1;H=r.height||1;DPR=Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);r0=Math.max(70,Math.min(W*0.43,H*0.33));}
+const cy0=()=>H*0.47;
+const Rmin=()=>r0*0.8,Rmax=()=>r0*40;
+function setProj(){proj.rotate([-V.lon,-V.lat]).scale(V.R).translate([W/2,V.cy]);}
+const vis=(lat,lon)=>d3.geoDistance([lon,lat],[V.lon,V.lat])<Math.PI/2-0.015;
+const scr=(lat,lon)=>proj([lon,lat]);
+const wrapLon=l=>((l+540)%360)-180;
 
-function size(){const r=svg.getBoundingClientRect();vw=r.width||1;vh=r.height||1;kmin=Math.min(vw/WW,vh/WH);kmax=kmin*90;}
-function clampV(){const mw=WW*k,mh=WH*k;tx=mw<=vw?(vw-mw)/2:Math.min(0,Math.max(vw-mw,tx));ty=mh<=vh?(vh-mh)/2:Math.min(0,Math.max(vh-mh,ty));}
-function zoomAt(f,cx,cy){const nk=Math.min(kmax,Math.max(kmin,k*f));tx=cx-(cx-tx)*nk/k;ty=cy-(cy-ty)*nk/k;k=nk;clampV();draw();}
-function fitBox(x0,y0,x1,y1,bottom=0){const top=$('qcard').hidden?20:$('qcard').offsetHeight+24,pad=30,ah=Math.max(120,vh-bottom-top);const bw=Math.max(x1-x0,20),bh=Math.max(y1-y0,20);k=Math.max(kmin,Math.min(kmax/3,(vw-pad*2)/bw,(ah-pad*2)/bh));tx=vw/2-k*(x0+x1)/2;ty=top+ah/2-k*(y0+y1)/2;clampV();draw();}
-function home(){size();k=Math.max(kmin,Math.min(vh*0.62/1340,vw/1800));tx=vw/2-k*1900;ty=vh*0.55-k*700;clampV();draw();}
-
-function pinSVG(p){const [x,y]=scr(p.lat,p.lon);return `<g transform="translate(${x} ${y})"><g class="${p.anim?'drop':''}"><ellipse cx="2" cy="1" rx="7" ry="2.6" fill="rgba(0,0,0,.35)"/><path d="M0 0V-18" stroke="#7d8996" stroke-width="3" stroke-linecap="round"/><circle cy="-27" r="13" fill="${p.c}" stroke="rgba(0,0,0,.25)" stroke-width="2"/><circle cx="-4.5" cy="-31.5" r="3.6" fill="#fff" opacity=".7"/><text y="-22.5" text-anchor="middle" font-size="13" font-weight="800" fill="#2a1405" font-family="Baloo 2,Outfit,sans-serif">${esc(p.t)}</text></g></g>`;}
+function wood(c,cx,cy,R,a){
+  c.save();c.globalAlpha=a;
+  const by=cy+R*1.33,bw=R*.5,bh=R*.11;
+  c.beginPath();c.ellipse(cx,by+bh*.45,bw,bh,0,0,7);c.fillStyle='#6e3f1f';c.fill();
+  c.beginPath();c.ellipse(cx,by,bw,bh,0,0,7);let g=c.createLinearGradient(cx-bw,0,cx+bw,0);g.addColorStop(0,'#b77443');g.addColorStop(.5,'#9a5d31');g.addColorStop(1,'#7f4a25');c.fillStyle=g;c.fill();
+  c.beginPath();c.ellipse(cx-bw*.25,by-bh*.25,bw*.35,bh*.35,0,0,7);c.fillStyle='rgba(255,220,180,.18)';c.fill();
+  c.beginPath();c.moveTo(cx-R*.07,cy+R*1.02);c.lineTo(cx+R*.07,cy+R*1.02);c.quadraticCurveTo(cx+R*.09,cy+R*1.2,cx+R*.17,by-bh*.2);c.lineTo(cx-R*.17,by-bh*.2);c.quadraticCurveTo(cx-R*.09,cy+R*1.2,cx-R*.07,cy+R*1.02);c.closePath();
+  g=c.createLinearGradient(cx-R*.17,0,cx+R*.17,0);g.addColorStop(0,'#c27e4a');g.addColorStop(.6,'#9b5e32');g.addColorStop(1,'#7a4522');c.fillStyle=g;c.fill();
+  c.beginPath();c.moveTo(cx-R*.48,cy+R*.86);c.quadraticCurveTo(cx,cy+R*1.08,cx+R*.48,cy+R*.86);c.lineTo(cx+R*.46,cy+R*.93);c.quadraticCurveTo(cx,cy+R*1.15,cx-R*.46,cy+R*.93);c.closePath();
+  g=c.createLinearGradient(0,cy+R*.86,0,cy+R*1.1);g.addColorStop(0,'#b47040');g.addColorStop(1,'#7c4623');c.fillStyle=g;c.fill();
+  c.restore();
+}
 function draw(){
-  world.setAttribute('transform',`translate(${tx} ${ty}) scale(${k})`);
-  $('sh').setAttribute('transform',`translate(${7/k} ${13/k})`);$('e3').setAttribute('transform',`translate(0 ${7/k})`);$('e2').setAttribute('transform',`translate(0 ${4.5/k})`);$('e1').setAttribute('transform',`translate(0 ${2.2/k})`);
+  setProj();const c=ctx,R=V.R,cx=W/2,cy=V.cy;
+  c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,W,H);
+  const st=Math.max(0,Math.min(1,(1.5-R/r0)/0.5));
+  c.save();c.beginPath();c.ellipse(cx,cy+R*1.42,R*.75,R*.1,0,0,7);c.fillStyle=`rgba(30,45,55,${.18*st})`;c.filter='blur(6px)';c.fill();c.restore();
+  c.save();c.shadowColor='rgba(40,25,10,.35)';c.shadowBlur=Math.min(60,R*.12);c.shadowOffsetY=Math.min(30,R*.05);
+  c.beginPath();c.arc(cx,cy,R,0,7);c.fillStyle='#f1dfba';c.fill();c.restore();
+  let g=c.createRadialGradient(cx-R*.35,cy-R*.4,R*.05,cx,cy,R);g.addColorStop(0,'#fffbf2');g.addColorStop(.55,'#f9eed6');g.addColorStop(1,'#ecd4a8');
+  c.beginPath();c.arc(cx,cy,R,0,7);c.fillStyle=g;c.fill();
+  c.lineWidth=1;c.beginPath();path(GRAT);c.strokeStyle='rgba(160,110,50,.16)';c.stroke();
+  c.beginPath();path(EQ);c.strokeStyle='rgba(160,110,50,.32)';c.stroke();
+  if(LAND){
+    c.save();c.translate(1.2,2);c.beginPath();path(LAND);c.fillStyle='rgba(140,85,35,.32)';c.fill();c.restore();
+    c.beginPath();path(LAND);c.fillStyle='#dfaa69';c.fill();c.lineWidth=1;c.strokeStyle='#bd8648';c.lineJoin='round';c.stroke();
+  }
+  if(G.reg){c.beginPath();path(G.reg);c.fillStyle='rgba(20,150,190,.14)';c.fill();c.setLineDash([8,6]);c.lineWidth=2.5;c.strokeStyle='#0c86ad';c.stroke();c.setLineDash([]);}
+  if(G.target){c.beginPath();path(G.target);c.fillStyle='rgba(0,190,235,.62)';c.fill();c.lineWidth=2.5;c.strokeStyle='#fff';c.stroke();}
+  if(G.tline){c.lineCap='round';c.lineJoin='round';c.beginPath();path(G.tline);c.lineWidth=8;c.strokeStyle='#fff';c.stroke();c.beginPath();path(G.tline);c.lineWidth=4.5;c.strokeStyle='#00b6e6';c.stroke();}
+  for(const l of G.lines){const ls={type:'LineString',coordinates:[ll(...l.a),ll(...l.b)]};c.lineCap='round';c.setLineDash([2,7]);
+    c.beginPath();path(ls);c.lineWidth=6;c.strokeStyle='rgba(255,255,255,.8)';c.stroke();c.beginPath();path(ls);c.lineWidth=3;c.strokeStyle=l.c;c.stroke();c.setLineDash([]);}
+  g=c.createRadialGradient(cx-R*.3,cy-R*.35,R*.2,cx,cy,R*1.01);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.72,'rgba(120,70,20,.05)');g.addColorStop(1,'rgba(85,45,12,.36)');
+  c.beginPath();c.arc(cx,cy,R,0,7);c.fillStyle=g;c.fill();
+  g=c.createRadialGradient(cx-R*.42,cy-R*.48,0,cx-R*.42,cy-R*.48,R*.5);g.addColorStop(0,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');
+  c.beginPath();c.arc(cx,cy,R,0,7);c.fillStyle=g;c.fill();
+  c.beginPath();c.arc(cx,cy,R,0,7);c.lineWidth=1.5;c.strokeStyle='rgba(110,65,25,.45)';c.stroke();
+  if(st>0)wood(c,cx,cy,R,st);
   let h='';
-  for(const l of G.lines){const a=scr(...l.a),b=scr(...l.b);h+=`<line class="dash" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#fff" stroke-width="6" opacity=".55"/><line class="dash" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${l.c}"/>`;}
-  for(const s of G.stars){const [x,y]=scr(...s);h+=`<g transform="translate(${x} ${y})"><circle r="12" fill="none" stroke="var(--goal)" stroke-width="3"><animate attributeName="r" values="10;34" dur="1.5s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.5s" repeatCount="indefinite"/></circle><path d="M0-15 4.4-4.8 15-4.6 6.6 2.2 9.5 13 0 6.7-9.5 13-6.6 2.2-15-4.6-4.4-4.8Z" fill="var(--goal)" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></g>`;}
-  for(const p of G.pins)h+=pinSVG(p);
-  if(G.regLabel){const [x,y]=scr(...G.regLabel.at);h+=`<text x="${x}" y="${y}" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="22" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="4" paint-order="stroke">${esc(G.regLabel.t)}</text>`;}
+  for(const s of G.stars){if(!vis(...s))continue;const [x,y]=scr(...s);h+=`<g transform="translate(${x} ${y})"><circle r="12" fill="none" stroke="#00b6e6" stroke-width="3"><animate attributeName="r" values="10;34" dur="1.5s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.5s" repeatCount="indefinite"/></circle><path d="M0-15 4.4-4.8 15-4.6 6.6 2.2 9.5 13 0 6.7-9.5 13-6.6 2.2-15-4.6-4.4-4.8Z" fill="#00b6e6" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></g>`;}
+  for(const p of G.pins)if(vis(p.lat,p.lon))h+=pinSVG(p);
+  if(G.regLabel&&vis(...G.regLabel.at)){const [x,y]=scr(...G.regLabel.at);h+=`<text x="${x}" y="${y}" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="20" fill="#0c5f7c" stroke="#fff" stroke-width="4" paint-order="stroke">${esc(G.regLabel.t)}</text>`;}
   ovl.innerHTML=h;
 }
+function pinSVG(p){const [x,y]=scr(p.lat,p.lon);return `<g transform="translate(${x} ${y})"><g class="${p.anim?'drop':''}"><ellipse cx="2" cy="1" rx="7" ry="2.6" fill="rgba(0,0,0,.35)"/><path d="M0 0V-18" stroke="#7d8996" stroke-width="3" stroke-linecap="round"/><circle cy="-27" r="13" fill="${p.c}" stroke="rgba(0,0,0,.25)" stroke-width="2"/><circle cx="-4.5" cy="-31.5" r="3.6" fill="#fff" opacity=".7"/><text y="-22.5" text-anchor="middle" font-size="13" font-weight="800" fill="#2a1405" font-family="Baloo 2,Outfit,sans-serif">${esc(p.t)}</text></g></g>`;}
 
-/* pekare: dra, nyp, tryck */
-const P=new Map();let tap=null;
-const pos=e=>{const r=svg.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
-svg.addEventListener('pointerdown',e=>{try{svg.setPointerCapture(e.pointerId)}catch(_){}const p=pos(e);P.set(e.pointerId,p);tap=P.size===1?{x:p.x,y:p.y,t:Date.now()}:null;});
-svg.addEventListener('pointermove',e=>{
+/* animationer: flyg till en vy, snurra av sig själv, glid efter släpp */
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function stopAnim(){if(anim){cancelAnimationFrame(anim.raf);anim=null;}if(inert){cancelAnimationFrame(inert);inert=null;}}
+function flyTo(t,ms=850){
+  stopAnim();const a={...V},ip=d3.geoInterpolate([a.lon,a.lat],[t.lon??a.lon,t.lat??a.lat]),dist=d3.geoDistance([a.lon,a.lat],[t.lon??a.lon,t.lat??a.lat]);
+  const R1=t.R??a.R,cy1=t.cy??a.cy;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)ms=1;
+  const t0=performance.now();const step=now=>{const k=Math.min(1,(now-t0)/ms),e=ease(k);const c=ip(e);
+    V.lon=c[0];V.lat=c[1];V.R=Math.exp(Math.log(a.R)+(Math.log(R1)-Math.log(a.R))*e)*(1-.35*Math.sin(Math.PI*e)*Math.min(1,dist/1.6));V.cy=a.cy+(cy1-a.cy)*e;draw();
+    if(k<1)anim.raf=requestAnimationFrame(step);else anim=null;};
+  anim={raf:requestAnimationFrame(step)};
+}
+function home(fly){size();const t={lon:V.lon,lat:20,R:r0,cy:cy0()};if(fly)flyTo(t);else{stopAnim();Object.assign(V,t);draw();}}
+function topOff(){const q=$('qcard');return q.hidden?12:q.offsetTop+q.offsetHeight+10;}
+function fitPoints(pts,bottom=0){
+  const co=pts.map(p=>ll(...p));let c=d3.geoCentroid({type:'MultiPoint',coordinates:co});if(!c||!isFinite(c[0]))c=co[0];
+  let th=0;for(const p of co)th=Math.max(th,d3.geoDistance(c,p));
+  const top=topOff()+34,ah=Math.max(120,H-top-bottom-14),av=Math.min(ah,W-24);
+  const R=Math.max(Rmin(),Math.min(Rmax()/2,av*.47/Math.sin(Math.min(th*1.12+.03,Math.PI/2))));
+  flyTo({lon:c[0],lat:Math.max(-75,Math.min(75,c[1])),R,cy:top+ah/2});
+}
+function spinIdle(){if(!$('start').hidden&&!anim&&!P.size){V.lon=wrapLon(V.lon+.12);draw();}requestAnimationFrame(spinIdle);}
+
+/* pekare: dra för att snurra, nyp för att zooma, tryck för att sätta nålen */
+const P=new Map();let tap=null,vel=null;
+const pos=e=>{const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
+function turn(dx,dy){const f=57.2958/V.R;V.lon=wrapLon(V.lon-dx*f);V.lat=Math.max(-80,Math.min(80,V.lat+dy*f));}
+function zoomBy(f){V.R=Math.max(Rmin(),Math.min(Rmax(),V.R*f));}
+cv.addEventListener('pointerdown',e=>{stopAnim();try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=pos(e);P.set(e.pointerId,p);tap=P.size===1?{x:p.x,y:p.y,t:Date.now()}:null;vel=null;});
+cv.addEventListener('pointermove',e=>{
   if(!P.has(e.pointerId))return;const p=pos(e),o=P.get(e.pointerId);
-  if(P.size===1){tx+=p.x-o.x;ty+=p.y-o.y;clampV();draw();}
+  if(P.size===1){turn(p.x-o.x,p.y-o.y);vel={x:p.x-o.x,y:p.y-o.y,t:performance.now()};draw();}
   else if(P.size===2){const [a,b]=[...P.entries()].map(([id,v])=>id===e.pointerId?{o:v,n:p}:{o:v,n:v});
     const d0=Math.hypot(a.o.x-b.o.x,a.o.y-b.o.y),d1=Math.hypot(a.n.x-b.n.x,a.n.y-b.n.y);
-    const m0={x:(a.o.x+b.o.x)/2,y:(a.o.y+b.o.y)/2},m1={x:(a.n.x+b.n.x)/2,y:(a.n.y+b.n.y)/2};
-    tx+=m1.x-m0.x;ty+=m1.y-m0.y;if(d0>0)zoomAt(d1/d0,m1.x,m1.y);else{clampV();draw();}}
+    turn(((a.n.x+b.n.x)-(a.o.x+b.o.x))/2,((a.n.y+b.n.y)-(a.o.y+b.o.y))/2);if(d0>0)zoomBy(d1/d0);draw();}
   P.set(e.pointerId,p);
   if(tap&&Math.hypot(p.x-tap.x,p.y-tap.y)>9)tap=null;
 });
-const up=e=>{if(tap&&P.size===1&&Date.now()-tap.t<700){const p=pos(e);onTap(p.x,p.y);}tap=null;P.delete(e.pointerId);};
-svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',e=>{tap=null;P.delete(e.pointerId)});
-svg.addEventListener('wheel',e=>{e.preventDefault();const p=pos(e);zoomAt(Math.exp(-e.deltaY*0.0018),p.x,p.y);},{passive:false});
-$('zin').onclick=()=>zoomAt(1.8,vw/2,vh/2);$('zout').onclick=()=>zoomAt(1/1.8,vw/2,vh/2);$('zall').onclick=home;
-window.addEventListener('resize',()=>{size();clampV();draw();fxSize();});
+const up=e=>{
+  if(tap&&P.size===1&&Date.now()-tap.t<700){const p=pos(e);onTap(p.x,p.y);}
+  else if(P.size===1&&vel&&performance.now()-vel.t<60&&!matchMedia('(prefers-reduced-motion: reduce)').matches){let v={...vel};const go=()=>{v.x*=.93;v.y*=.93;turn(v.x,v.y);draw();if(Math.hypot(v.x,v.y)>.3)inert=requestAnimationFrame(go);else inert=null;};inert=requestAnimationFrame(go);}
+  tap=null;P.delete(e.pointerId);};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{tap=null;P.delete(e.pointerId)});
+cv.addEventListener('wheel',e=>{e.preventDefault();stopAnim();zoomBy(Math.exp(-e.deltaY*0.0018));draw();},{passive:false});
+$('zin').onclick=()=>flyTo({R:Math.min(Rmax(),V.R*1.8)},300);$('zout').onclick=()=>flyTo({R:Math.max(Rmin(),V.R/1.8)},300);$('zall').onclick=()=>home(true);
+window.addEventListener('resize',()=>{const k=V.R/r0;size();V.R=Math.max(Rmin(),r0*k);if(V.R<=r0*1.01)V.cy=cy0();draw();fxSize();});
 
 /* ---------- konfetti ---------- */
 const fx=$('fx'),cx=fx.getContext('2d');let parts=[],fxOn=false;
@@ -354,22 +399,22 @@ function tick(){const d=devicePixelRatio;cx.clearRect(0,0,fx.width,fx.height);
   if(parts.length)requestAnimationFrame(tick);else{fxOn=false;cx.clearRect(0,0,fx.width,fx.height);}}
 
 /* ---------- geometri ---------- */
-const R=6371,rad=Math.PI/180;
-function hav(a,b){const dl=(b[0]-a[0])*rad,dn=(b[1]-a[1])*rad;const h=Math.sin(dl/2)**2+Math.cos(a[0]*rad)*Math.cos(b[0]*rad)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(h)));}
+const RE=6371,rad=Math.PI/180;
+function hav(a,b){const dl=(b[0]-a[0])*rad,dn=(b[1]-a[1])*rad;const h=Math.sin(dl/2)**2+Math.cos(a[0]*rad)*Math.cos(b[0]*rad)*Math.sin(dn/2)**2;return 2*RE*Math.asin(Math.min(1,Math.sqrt(h)));}
 function nearSeg(p,a,b){const c=Math.cos(p[0]*rad);const ax=(a[1]-p[1])*c,ay=a[0]-p[0],bx=(b[1]-p[1])*c,by=b[0]-p[0];const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;let t=L?-(ax*dx+ay*dy)/L:0;t=Math.max(0,Math.min(1,t));return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];}
 function nearLine(p,pts){let best=null;for(let i=0;i<pts.length-1;i++){const q=nearSeg(p,pts[i],pts[i+1]),d=hav(p,q);if(!best||d<best.d)best={d,q};}return best;}
-function inside(name,x,y){let c=false;for(const r of C[name])for(let i=0,j=r.length-2;i<r.length;j=i,i+=2){const xi=r[i],yi=r[i+1],xj=r[j],yj=r[j+1];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c;}return c;}
-const g2l=(x,y)=>[90-y/K,x/K-180];
+const geoOf=n=>({type:'MultiPolygon',coordinates:C[n]});
 function measure(q,p){
   const t=q[2];
-  if(typeof t==='string'){const [x,y]=toXY(...p);if(inside(t,x,y))return {d:0,q:p};let best=null;
-    for(const r of C[t]){const pts=[];for(let i=0;i<r.length;i+=2)pts.push(g2l(r[i],r[i+1]));pts.push(pts[0]);const b=nearLine(p,pts);if(!best||b.d<best.d)best=b;}return best;}
+  if(typeof t==='string'){if(d3.geoContains(geoOf(t),ll(...p)))return {d:0,q:p};let best=null;
+    for(const poly of C[t])for(const ring of poly){const b=nearLine(p,ring.map(([lo,la])=>[la,lo]));if(!best||b.d<best.d)best=b;}return best;}
   if(Array.isArray(t[0]))return nearLine(p,t);
   return {d:hav(p,t),q:t};
 }
-function qRegion(q){const t=q[2];let la0=90,la1=-90,lo0=180,lo1=-180;const add=(la,lo)=>{la0=Math.min(la0,la);la1=Math.max(la1,la);lo0=Math.min(lo0,lo);lo1=Math.max(lo1,lo);};
-  if(typeof t==='string'){for(const r of C[t]||[])for(let i=0;i<r.length;i+=2)add(...g2l(r[i],r[i+1]));}else if(Array.isArray(t[0]))t.forEach(p=>add(...p));else add(...t);
-  return regionOf((la0+la1)/2,(lo0+lo1)/2);}
+function qRegion(q){const t=q[2];
+  if(typeof t==='string'){const c=d3.geoCentroid(geoOf(t));return regionOf(c[1],c[0]);}
+  if(Array.isArray(t[0])){let la0=90,la1=-90,lo0=180,lo1=-180;for(const [la,lo] of t){la0=Math.min(la0,la);la1=Math.max(la1,la);lo0=Math.min(lo0,lo);lo1=Math.max(lo1,lo);}return regionOf((la0+la1)/2,(lo0+lo1)/2);}
+  return regionOf(...t);}
 const km=d=>d<1?'Mitt i prick!':Math.round(d).toLocaleString('sv-SE')+' km';
 
 /* ---------- spelet ---------- */
@@ -391,14 +436,15 @@ function scoreUI(){
   $('rnd').textContent=!G.round?'Bäst av 5':G.round<=ROUNDS?`Omgång ${G.round} av ${ROUNDS}`:'Skiljeomgång';
   const n=Math.max(ROUNDS,G.round);let h='';for(let i=0;i<n;i++){const r=G.hist[i];h+=`<i class="${!r&&i===G.round-1?'cur':''}" style="${r&&r.w>=0?'background:'+HEX[r.w]:r?'background:var(--mute)':''}"></i>`;}$('rd').innerHTML=h;
 }
-function clearMap(){G.pins=[];G.stars=[];G.lines=[];goalL.innerHTML='';clearHint();}
+function clearMap(){G.pins=[];G.stars=[];G.lines=[];G.target=null;G.tline=null;clearHint();}
 function setQ(){const c=G.q[0];$('qb').style.setProperty('--b',CC[c]);$('qi').innerHTML=ICON[c];$('qcat').textContent=c;$('qname').textContent=G.q[1];const q=$('qcard');q.hidden=false;q.classList.remove('pop');void q.offsetWidth;q.classList.add('pop');}
 
 /* --- ledtråd --- */
-function showHint(){const r=qRegion(G.q),[n,w,s,e]=REG[r];const [x0,y0]=toXY(n,w),[x1,y1]=toXY(s,e);
-  regL.innerHTML=`<rect class="reg" x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="40"/>`;G.regLabel={t:r,at:[n-2.5,(w+e)/2]};
-  $('hintl').textContent=`Ledtråd: ${r} – en vinst ger nu 1 p`;$('hintl').hidden=false;fitBox(x0,y0,x1,y1);}
-function clearHint(){regL.innerHTML='';G.regLabel=null;$('hintl').hidden=true;}
+function regPoly(n,w,s,e){const r=[];for(let x=w;x<e;x+=5)r.push([x,n]);for(let y=n;y>s;y-=5)r.push([e,y]);for(let x=e;x>w;x-=5)r.push([x,s]);for(let y=s;y<n;y+=5)r.push([w,y]);r.push(r[0]);
+  let g={type:'Polygon',coordinates:[r]};if(d3.geoArea(g)>2*Math.PI)g={type:'Polygon',coordinates:[r.slice().reverse()]};return g;}
+function showHint(){const r=qRegion(G.q),[n,w,s,e]=REG[r];G.reg=regPoly(n,w,s,e);G.regLabel={t:r,at:[n-3,(w+e)/2]};
+  $('hintl').textContent=`Ledtråd: ${r} – en vinst ger nu 1 p`;$('hintl').hidden=false;fitPoints([[n,w],[n,e],[s,w],[s,e],[(n+s)/2,(w+e)/2]]);}
+function clearHint(){G.reg=null;G.regLabel=null;$('hintl').hidden=true;}
 $('hintB').onclick=()=>{if(G.phase!=='guess'||G.hints[G.turn])return;G.hints[G.turn]=true;if(G.mode==='online')G.myH={...G.myH,[G.round]:1};showHint();barUI();};
 
 /* --- samma mobil --- */
@@ -430,8 +476,8 @@ function barUI(){const i=G.turn;$('chip').style.setProperty('--c',col(i));$('loc
   scoreUI();}
 function onTap(x,y){
   if(G.phase!=='guess')return;
-  const mx=(x-tx)/k,my=(y-ty)/k;if(mx<0||mx>WW||my<0||my>WH)return;
-  const [lat,lon]=g2l(mx,my);G.cur=[+lat.toFixed(3),+lon.toFixed(3)];
+  if(Math.hypot(x-W/2,y-V.cy)>V.R)return;setProj();const q=proj.invert([x,y]);if(!q||!isFinite(q[0])||!isFinite(q[1]))return;
+  G.cur=[+q[1].toFixed(3),+q[0].toFixed(3)];
   const p={lat:G.cur[0],lon:G.cur[1],c:col(G.turn),t:ini(G.names[G.turn]),anim:true};G.pins=[p];draw();p.anim=false;barUI();
 }
 $('lock').onclick=()=>{
@@ -446,12 +492,12 @@ function reveal(){
   const {r,d,w,p}=roundResult(G.q,G.guess,G.hints);if(w>=0)G.score[w]+=p;
   G.hist.push({q:G.q[1],d,w,p});
   const t=G.q[2],pts=[];
-  if(typeof t==='string'){goalL.innerHTML=`<path class="hit" d="${C[t].map(r=>'M'+r.join(' ')+'Z').join('')}"/>`;for(const r0 of C[t])for(let i=0;i<r0.length;i+=2)pts.push([r0[i],r0[i+1]]);}
-  else if(Array.isArray(t[0])){const dd='M'+t.map(p=>toXY(...p).join(' ')).join(' ');goalL.innerHTML=`<path class="riv" d="${dd}" stroke="#fff" stroke-width="10"/><path class="riv" d="${dd}" stroke="var(--goal)" stroke-width="5"/>`;t.forEach(p=>pts.push(toXY(...p)));}
-  else{G.stars=[t];pts.push(toXY(...t));}
+  if(typeof t==='string'){G.target=geoOf(t);const b=d3.geoBounds(G.target);pts.push([b[0][1],b[0][0]],[b[1][1],b[1][0]]);}
+  else if(Array.isArray(t[0])){G.tline={type:'LineString',coordinates:t.map(p=>ll(...p))};t.forEach(p=>pts.push(p));}
+  else{G.stars=[t];pts.push(t);}
   G.pins=G.guess.map((g,i)=>({lat:g[0],lon:g[1],c:col(i),t:ini(G.names[i])}));
-  G.lines=r.map((x,i)=>x.d>0?{a:G.guess[i],b:x.q,c:col(i)}:null).filter(Boolean);
-  G.guess.forEach(g=>pts.push(toXY(...g)));
+  G.lines=r.map((x,i)=>x.d>0?{a:G.guess[i],b:x.q,c:HEX[i]}:null).filter(Boolean);
+  G.guess.forEach(g=>pts.push(g));
   scoreUI();
   const youW=G.mode==='online'&&w===G.me;
   $('sT').textContent=w<0?'Oavgjort!':youW?'Du vinner omgången!':`${G.names[w]} vinner omgången`;
@@ -461,7 +507,7 @@ function reveal(){
   $('next').textContent=done()?'Se slutresultat':'Nästa omgång';
   $('sheet').hidden=false;$('who').textContent='Facit';$('hint').textContent='Dra och zooma för att titta närmare';$('chip').style.setProperty('--c','var(--goal)');
   if(w>=0&&(G.mode==='local'||youW))setTimeout(()=>confetti([HEX[w],'#00d1ff','#14c39a','#fff']),350);
-  requestAnimationFrame(()=>{const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);fitBox(Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),$('sheet').offsetHeight);});
+  requestAnimationFrame(()=>fitPoints(pts,$('sheet').offsetHeight));
 }
 $('next').onclick=()=>{if(done())finish();else nextRound();};
 function finish(){
@@ -568,13 +614,12 @@ $('inCode').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A
 $('joinB').onclick=()=>{const c=$('inCode').value;if(c.length!==4){onMsg('Koden har fyra tecken.');return;}const s=load();enter(c,!!(s&&s.code===c&&s.host));};
 {const s=load();if(s&&s.code)$('inCode').value=s.code;}
 try{const n=localStorage.getItem('nd-name');if(n)$('inMe').value=n;}catch(_){}
-renderCats();scoreUI();size();home();
+renderCats();scoreUI();size();home();spinIdle();
 
-fetch('countries.json').then(r=>r.json()).then(data=>{
-  for(const [n,rings] of data.c)C[n]=rings;const sh=data.l.map(r=>'M'+r.join(' ')+'Z').join('');
-  $('lp').setAttribute('d',sh);
+fetch('world.json').then(r=>r.json()).then(data=>{
+  LAND={type:'MultiPolygon',coordinates:data.land};C=data.countries;draw();
   $('go').disabled=false;$('go').textContent='Starta match';$('create').disabled=false;$('joinB').disabled=false;
-}).catch(()=>{$('go').textContent='Kartan kunde inte laddas';});
+}).catch(()=>{$('go').textContent='Globen kunde inte laddas';});
 }
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
