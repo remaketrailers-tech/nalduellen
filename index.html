@@ -62,11 +62,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--goal);outline-o
 <style>
 #mapwrap{position:relative;overflow:hidden;background:radial-gradient(90% 70% at 50% 42%,light-dark(#f6fbfc,#24363f),light-dark(#b4d5df,#0b141a))}
 #globe{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}
+#globe[hidden],#lmap[hidden]{display:none}
+#lmap{position:absolute;inset:0;background:#e9e2cf;cursor:crosshair}
+#lmap .leaflet-tile-pane{filter:sepia(.32) saturate(.95) brightness(1.02)}
+.lmi{background:none;border:0}.lmi svg{overflow:visible}
+.leaflet-control-attribution{font-size:10px}
 #globe:active{cursor:grabbing}
 #ovl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .drop{animation:drop .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes drop{from{transform:translateY(-46px);opacity:0}to{transform:none;opacity:1}}
-.q{position:absolute;left:50%;top:14px;transform:translateX(-50%) rotate(-1.2deg);width:min(90%,440px);background:var(--card);border-radius:20px;padding:10px 18px 14px;box-shadow:0 6px 0 rgba(0,0,0,.18),0 18px 34px rgba(0,0,0,.25);text-align:center;pointer-events:none}
+.q{z-index:1000;position:absolute;left:50%;top:14px;transform:translateX(-50%) rotate(-1.2deg);width:min(90%,440px);background:var(--card);border-radius:20px;padding:10px 18px 14px;box-shadow:0 6px 0 rgba(0,0,0,.18),0 18px 34px rgba(0,0,0,.25);text-align:center;pointer-events:none}
 .q.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{from{transform:translateX(-50%) rotate(-6deg) scale(.6);opacity:0}}
 .badge{display:inline-flex;align-items:center;gap:6px;background:var(--b);color:#fff;border-radius:999px;padding:3px 12px 3px 8px;font-size:13px;font-weight:800}
@@ -74,13 +79,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--goal);outline-o
 .q h1{margin:4px 0 0;font-size:clamp(26px,7vw,38px);line-height:1;font-weight:800;text-wrap:balance}
 .hintl{margin-top:8px;font-size:13px;font-weight:700;color:var(--actd);background:color-mix(in srgb,var(--act) 16%,transparent);border-radius:10px;padding:4px 10px;display:inline-block}
 .hintl[hidden]{display:none}
-.zoom{position:absolute;right:12px;bottom:14px;display:flex;flex-direction:column;gap:10px}
+.zoom{z-index:1000;position:absolute;right:12px;bottom:14px;display:flex;flex-direction:column;gap:10px}
 .zoom button{width:48px;height:48px;background:var(--card);color:var(--ink);font-size:24px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.22)}
 .zoom button.w{font-size:12px}
-.net{position:absolute;left:50%;transform:translateX(-50%);top:150px;max-width:90%;background:#1b2633;color:#fff;border-radius:12px;padding:8px 14px;font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.net{z-index:1000;position:absolute;left:50%;transform:translateX(-50%);top:150px;max-width:90%;background:#1b2633;color:#fff;border-radius:12px;padding:8px 14px;font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .net[hidden]{display:none}
 </style>
 <main id="mapwrap">
+  <div id="lmap" hidden aria-label="Karta över hemtrakten – tryck för att sätta din nål"></div>
   <canvas id="globe" aria-label="Jordglob – dra för att snurra, nyp för att zooma, tryck för att sätta din nål"></canvas>
   <svg id="ovl" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
   <div class="q" id="qcard" hidden><span class="badge" id="qb"><svg viewBox="0 0 24 24" id="qi"></svg><span id="qcat">Flod</span></span><h1 id="qname">Nilen</h1><div class="hintl" id="hintl" hidden>Ledtråd</div></div>
@@ -127,6 +133,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--goal);outline-o
 .one{margin-bottom:16px}
 .fld label span{display:flex;align-items:center;gap:6px}.fld label span i{width:12px;height:12px;border-radius:50%;background:var(--c)}
 input{font:inherit;font-size:16px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink);min-height:46px;width:100%}
+.pre{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 4px}.pre[hidden]{display:none}.pre button{min-height:40px;font-weight:700;font-size:14px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
 .cats{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 20px}
 .cats button{min-height:40px;padding:0 12px 0 8px;font-weight:700;font-size:14px;background:transparent;color:var(--mute);box-shadow:inset 0 0 0 2px var(--line);display:flex;align-items:center;gap:5px}
 .cats button svg{width:18px;height:18px}
@@ -151,6 +158,7 @@ input{font:inherit;font-size:16px;padding:10px 12px;border-radius:14px;border:2p
     </div>
     <div id="onBox" hidden><label class="one"><span>Ditt namn</span><input id="inMe" maxlength="16" placeholder="Ditt namn"></label></div>
     <div class="muted">Kategorier</div>
+    <div class="pre" id="pre" hidden><button data-p="world">Världen</button><button data-p="home">Hemmaplan</button><button data-p="all">Allt</button></div>
     <div class="cats" id="cats"></div>
     <button class="btn" id="go" disabled>Laddar karta…</button>
     <div id="onGo" hidden>
@@ -221,6 +229,8 @@ input{font:inherit;font-size:16px;padding:10px 12px;border-radius:14px;border:2p
 </div>
 <canvas id="fx"></canvas>
 
+<link rel="stylesheet" href="leaflet.css">
+<script src="leaflet.js"></script>
 <script src="config.js"></script>
 <script src="d3-array.min.js"></script>
 <script src="d3-geo.min.js"></script>
@@ -230,7 +240,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* Frågor: [kategori, namn, plats]. Plats = [lat,lon], en lista av punkter (linje) eller ett landnamn i kartdatan */
-const Q=[
+const QALL=[
 ['Stad','Tokyo',[35.68,139.69]],['Stad','Kairo',[30.04,31.24]],['Stad','Buenos Aires',[-34.6,-58.38]],['Stad','Nairobi',[-1.29,36.82]],['Stad','Reykjavik',[64.15,-21.94]],['Stad','Lima',[-12.05,-77.04]],['Stad','Sydney',[-33.87,151.21]],['Stad','Istanbul',[41.01,28.98]],['Stad','Mumbai',[19.08,72.88]],['Stad','Kapstaden',[-33.92,18.42]],['Stad','Vancouver',[49.28,-123.12]],['Stad','Ulaanbaatar',[47.92,106.92]],['Stad','Hanoi',[21.03,105.85]],['Stad','Havanna',[23.11,-82.37]],['Stad','Tbilisi',[41.72,44.79]],['Stad','Addis Abeba',[9.03,38.74]],['Stad','Kiruna',[67.86,20.23]],['Stad','Anchorage',[61.22,-149.9]],['Stad','Lissabon',[38.72,-9.14]],['Stad','Bogotá',[4.71,-74.07]],['Stad','Teheran',[35.69,51.39]],['Stad','Singapore',[1.35,103.82]],['Stad','Timbuktu',[16.77,-3.01]],['Stad','Honolulu',[21.31,-157.86]],['Stad','Perth',[-31.95,115.86]],
 ['Land','Mongoliet','Mongolia'],['Land','Peru','Peru'],['Land','Kazakstan','Kazakhstan'],['Land','Madagaskar','Madagascar'],['Land','Laos','Laos'],['Land','Bolivia','Bolivia'],['Land','Etiopien','Ethiopia'],['Land','Turkmenistan','Turkmenistan'],['Land','Paraguay','Paraguay'],['Land','Nepal','Nepal'],['Land','Namibia','Namibia'],['Land','Uruguay','Uruguay'],['Land','Kroatien','Croatia'],['Land','Mali','Mali'],['Land','Ecuador','Ecuador'],['Land','Botswana','Botswana'],['Land','Uzbekistan','Uzbekistan'],['Land','Kirgizistan','Kyrgyzstan'],['Land','Kuba','Cuba'],['Land','Nya Zeeland','New Zealand'],
 ['Flod','Nilen',[[0.43,33.2],[2.3,31.5],[4.85,31.6],[9.53,31.66],[15.6,32.53],[17.7,33.98],[19.53,33.33],[18.4,31.9],[19.17,30.48],[21.8,31.35],[24.09,32.9],[25.7,32.64],[27.18,31.18],[30.04,31.24],[31.5,30.4]]],
@@ -247,16 +257,23 @@ const Q=[
 ['Flod','Indus',[[31.1,81.3],[34.15,77.6],[35.3,75.63],[35.9,74.3],[33.9,72.2],[31,70.9],[25.4,68.37],[24,67.5]]],
 ['Flod','Zambezi',[[-11.4,24.3],[-15,23.1],[-17.92,25.86],[-16.5,28.8],[-15.6,30.4],[-15.6,32.7],[-16.15,33.59],[-18,35.6],[-18.8,36.3]]],
 ['Flod','Murrayfloden',[[-36.8,148.2],[-36.1,146.9],[-36.13,144.75],[-34.18,142.16],[-34,140.8],[-34.03,139.67],[-35.12,139.27],[-35.55,138.9]]],
-['Sjö','Bajkalsjön',[53.5,108]],['Sjö','Titicacasjön',[-15.9,-69.4]],['Sjö','Victoriasjön',[-1,33]],['Sjö','Vänern',[58.9,13.2]],['Sjö','Tanganyikasjön',[-6,29.6]],['Sjö','Övre sjön (Lake Superior)',[47.7,-87.5]],['Sjö','Kaspiska havet',[41.9,50.7]],['Sjö','Ladoga',[61,31.5]],['Sjö','Malawisjön',[-12,34.5]],['Sjö','Döda havet',[31.5,35.5]],['Sjö','Storsjön',[63.2,14.3]],
+['Sjö','Bajkalsjön','L:Bajkalsjön'],['Sjö','Titicacasjön','L:Titicacasjön'],['Sjö','Victoriasjön','L:Victoriasjön'],['Sjö','Vänern','L:Vänern'],['Sjö','Tanganyikasjön','L:Tanganyikasjön'],['Sjö','Övre sjön (Lake Superior)','L:Övre sjön'],['Sjö','Kaspiska havet',[41.9,50.7]],['Sjö','Ladoga','L:Ladoga'],['Sjö','Malawisjön','L:Malawisjön'],['Sjö','Döda havet','L:Döda havet'],['Sjö','Storsjön','L:Storsjön'],
 ['Monument','Eiffeltornet',[48.858,2.294]],['Monument','Frihetsgudinnan',[40.689,-74.044]],['Monument','Big Ben',[51.5007,-0.1246]],['Monument','Stonehenge',[51.179,-1.826]],['Monument','Operahuset i Sydney',[-33.857,151.215]],['Monument','Angkor Wat',[13.412,103.867]],['Monument','Sagrada Família',[41.404,2.174]],['Monument','Mount Rushmore',[43.879,-103.459]],['Monument','Kreml',[55.752,37.617]],['Monument','Burj Khalifa',[25.197,55.274]],['Monument','Akropolis',[37.971,23.726]],['Monument','Moai-statyerna på Påskön',[-27.12,-109.35]],['Monument','Brandenburger Tor',[52.516,13.378]],['Monument','Golden Gate-bron',[37.82,-122.478]],['Monument','Borobudur',[-7.608,110.204]],['Monument','Neuschwanstein',[47.557,10.75]],['Monument','Hagia Sofia',[41.008,28.98]],['Monument','Abu Simbel',[22.337,31.626]],
 ['Världsunder','Kinesiska muren',[[39.97,119.79],[40.43,116.57],[40.6,114.9],[40.3,111.7],[38.5,106.3],[37.5,104.5],[39.8,98.2]]],
 ['Världsunder','Petra',[30.329,35.444]],['Världsunder','Machu Picchu',[-13.163,-72.545]],['Världsunder','Taj Mahal',[27.175,78.042]],['Världsunder','Colosseum',[41.89,12.492]],['Världsunder','Kristusstatyn i Rio',[-22.952,-43.211]],['Världsunder','Chichén Itzá',[20.684,-88.568]],['Världsunder','Pyramiderna i Giza',[29.979,31.134]],['Världsunder','Babylons hängande trädgårdar',[32.536,44.421]],['Världsunder','Artemistemplet i Efesos',[37.95,27.364]],['Världsunder','Kolossen på Rhodos',[36.451,28.226]],['Världsunder','Fyren på Faros',[31.214,29.885]],['Världsunder','Zeusstatyn i Olympia',[37.638,21.63]],
 ['Berg','Mount Everest',[27.988,86.925]],['Berg','Kilimanjaro',[-3.067,37.356]],['Berg','Mont Blanc',[45.833,6.865]],['Berg','Aconcagua',[-32.653,-70.011]],['Berg','Denali',[63.069,-151.007]],['Berg','Fuji',[35.36,138.727]],['Berg','Kebnekaise',[67.9,18.52]],['Berg','Matterhorn',[45.976,7.658]],
-['Ö','Galápagosöarna',[-0.6,-90.5]],['Ö','Svalbard',[78.2,15.6]],['Ö','Gotland',[57.47,18.49]],['Ö','Bora Bora',[-16.5,-151.74]],['Ö','Zanzibar',[-6.16,39.2]],['Ö','Island',[64.9,-18.6]],['Ö','Tasmanien',[-42,146.6]]
+['Ö','Galápagosöarna',[-0.6,-90.5]],['Ö','Svalbard',[78.2,15.6]],['Ö','Gotland',[57.47,18.49]],['Ö','Bora Bora',[-16.5,-151.74]],['Ö','Zanzibar',[-6.16,39.2]],['Ö','Island',[64.9,-18.6]],['Ö','Tasmanien',[-42,146.6]],
+['Jönköping','Kaxholmen',[57.8535,14.3046]],['Jönköping','Huskvarna centrum',[57.786,14.3021]],['Jönköping','Jönköpings centrum',[57.7814,14.1562]],['Jönköping','Taberg',[57.6772,14.0888]],['Jönköping','Bankeryd',[57.8602,14.124]],['Jönköping','Gränna',[58.0167,14.4667]],['Jönköping','Tenhult',[57.7076,14.3221]],['Jönköping','Habo',[57.9119,14.0744]],['Jönköping','Elmia',[57.7889,14.2303]],['Jönköping','Jönköping Airport (Axamo)',[57.7576,14.0687]],['Jönköping','Tunnerstad på Visingsö',[58.05,14.317]],
+['Västervik','Västerviks centrum',[57.7584,16.6373]],['Västervik','Gamleby',[57.8948,16.4051]],['Västervik','Ankarsrum',[57.699,16.3341]],['Västervik','Överum',[57.9886,16.3139]],['Västervik','Gunnebo',[57.7167,16.5333]],['Västervik','Loftahammar',[57.9,16.7]],['Västervik','Gränsö slott',[57.7606,16.683]],['Västervik','Lysingsbadet',[57.7443,16.6595]],['Västervik','Tättö havsbad',[57.8901,16.7027]]
 ];
+const LOC={Jönköping:[[57.62,13.95],[58.1,14.55]],Västervik:[[57.64,16.22],[58.04,16.82]]};
+const LOCAL_OK=typeof L!=='undefined';
+const Q=QALL.filter(q=>LOCAL_OK||!LOC[q[0]]);
+const isLocal=q=>!!LOC[q[0]];
 const CATS=[...new Set(Q.map(q=>q[0]))];
-const CC={Stad:'#7c5cff',Land:'#ff8a3d',Flod:'#1e9bff',Sjö:'#12b5c4',Monument:'#e0529c',Världsunder:'#e5a800',Berg:'#5f8f3a',Ö:'#00a884'};
-const ICON={Stad:'<path d="M3 21V11h5V4h8v7h5v10Z" fill="#fff"/><path d="M10 7h1M13 7h1M10 10h1M13 10h1M5 14h1M18 14h1M5 17h1M18 17h1" stroke="var(--b,#333)" stroke-width="1.6"/>',
+const CC={Stad:'#7c5cff',Land:'#ff8a3d',Flod:'#1e9bff',Sjö:'#12b5c4',Monument:'#e0529c',Världsunder:'#e5a800',Berg:'#5f8f3a',Ö:'#00a884',Jönköping:'#c2410c',Västervik:'#0e7490'};
+const HOUSE='<path d="M3 11.5 12 4l9 7.5V21h-6.5v-6h-5v6H3Z" fill="#fff"/>';
+const ICON={Jönköping:HOUSE,Västervik:HOUSE,Stad:'<path d="M3 21V11h5V4h8v7h5v10Z" fill="#fff"/><path d="M10 7h1M13 7h1M10 10h1M13 10h1M5 14h1M18 14h1M5 17h1M18 17h1" stroke="var(--b,#333)" stroke-width="1.6"/>',
 Land:'<path d="M6 21V3" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M7 4h11l-2.5 4L18 12H7Z" fill="#fff"/>',
 Flod:'<path d="M2 8q3-3 6 0t6 0 6 0M2 14q3-3 6 0t6 0 6 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
 Sjö:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11Z" fill="#fff"/>',
@@ -279,7 +296,7 @@ function regionOf(lat,lon){
 
 /* ---------- glob ---------- */
 const cv=$('globe'),ctx=cv.getContext('2d'),ovl=$('ovl'),wrap=$('mapwrap');
-let C={},LAND=null,W=1,H=1,DPR=1,r0=100,V={lon:12,lat:24,R:100,cy:100},anim=null,inert=null;
+let C={},LAND=null,LAKES=null,W=1,H=1,DPR=1,r0=100,V={lon:12,lat:24,R:100,cy:100},anim=null,inert=null;
 const proj=d3.geoOrthographic().clipAngle(90).precision(.35);
 const path=d3.geoPath(proj,ctx);
 const GRAT=d3.geoGraticule10(),EQ={type:'LineString',coordinates:[[-180,0],[-90,0],[0,0],[90,0],[180,0]]};
@@ -304,7 +321,8 @@ function wood(c,cx,cy,R,a){
   g=c.createLinearGradient(0,cy+R*.86,0,cy+R*1.1);g.addColorStop(0,'#b47040');g.addColorStop(1,'#7c4623');c.fillStyle=g;c.fill();
   c.restore();
 }
-function draw(){
+function draw(){if(lmMode){lmDraw();return;}gDraw();}
+function gDraw(){
   setProj();const c=ctx,R=V.R,cx=W/2,cy=V.cy;
   c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,W,H);
   const st=Math.max(0,Math.min(1,(1.5-R/r0)/0.5));
@@ -318,6 +336,7 @@ function draw(){
   if(LAND){
     c.save();c.translate(1.2,2);c.beginPath();path(LAND);c.fillStyle='rgba(140,85,35,.32)';c.fill();c.restore();
     c.beginPath();path(LAND);c.fillStyle='#dfaa69';c.fill();c.lineWidth=1;c.strokeStyle='#bd8648';c.lineJoin='round';c.stroke();
+    if(LAKES){c.beginPath();path(LAKES);c.fillStyle='#bcd9d6';c.fill();c.lineWidth=1.1;c.strokeStyle='#9c7440';c.stroke();}
   }
   if(G.reg){c.beginPath();path(G.reg);c.fillStyle='rgba(20,150,190,.14)';c.fill();c.setLineDash([8,6]);c.lineWidth=2.5;c.strokeStyle='#0c86ad';c.stroke();c.setLineDash([]);}
   if(G.target){c.beginPath();path(G.target);c.fillStyle='rgba(0,190,235,.62)';c.fill();c.lineWidth=2.5;c.strokeStyle='#fff';c.stroke();}
@@ -336,7 +355,8 @@ function draw(){
   if(G.regLabel&&vis(...G.regLabel.at)){const [x,y]=scr(...G.regLabel.at);h+=`<text x="${x}" y="${y}" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="20" fill="#0c5f7c" stroke="#fff" stroke-width="4" paint-order="stroke">${esc(G.regLabel.t)}</text>`;}
   ovl.innerHTML=h;
 }
-function pinSVG(p){const [x,y]=scr(p.lat,p.lon);return `<g transform="translate(${x} ${y})"><g class="${p.anim?'drop':''}"><ellipse cx="2" cy="1" rx="7" ry="2.6" fill="rgba(0,0,0,.35)"/><path d="M0 0V-18" stroke="#7d8996" stroke-width="3" stroke-linecap="round"/><circle cy="-27" r="13" fill="${p.c}" stroke="rgba(0,0,0,.25)" stroke-width="2"/><circle cx="-4.5" cy="-31.5" r="3.6" fill="#fff" opacity=".7"/><text y="-22.5" text-anchor="middle" font-size="13" font-weight="800" fill="#2a1405" font-family="Baloo 2,Outfit,sans-serif">${esc(p.t)}</text></g></g>`;}
+function pinSVG(p){const [x,y]=scr(p.lat,p.lon);return `<g transform="translate(${x} ${y})">${pinInner(p)}</g>`;}
+function pinInner(p){return `<g class="${p.anim?'drop':''}"><ellipse cx="2" cy="1" rx="7" ry="2.6" fill="rgba(0,0,0,.35)"/><path d="M0 0V-18" stroke="#7d8996" stroke-width="3" stroke-linecap="round"/><circle cy="-27" r="13" fill="${p.c}" stroke="rgba(0,0,0,.25)" stroke-width="2"/><circle cx="-4.5" cy="-31.5" r="3.6" fill="#fff" opacity=".7"/><text y="-22.5" text-anchor="middle" font-size="13" font-weight="800" fill="#2a1405" font-family="Baloo 2,Outfit,sans-serif">${esc(p.t)}</text></g>`;}
 
 /* animationer: flyg till en vy, snurra av sig själv, glid efter släpp */
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
@@ -350,9 +370,10 @@ function flyTo(t,ms=850){
     if(k<1)anim.raf=requestAnimationFrame(step);else anim=null;};
   anim={raf:requestAnimationFrame(step)};
 }
-function home(fly){size();const t={lon:V.lon,lat:20,R:r0,cy:cy0()};if(fly)flyTo(t);else{stopAnim();Object.assign(V,t);draw();}}
+function home(fly){if(lmMode){lmHome(fly);return;}size();const t={lon:V.lon,lat:20,R:r0,cy:cy0()};if(fly)flyTo(t);else{stopAnim();Object.assign(V,t);draw();}}
 function topOff(){const q=$('qcard');return q.hidden?12:q.offsetTop+q.offsetHeight+10;}
 function fitPoints(pts,bottom=0){
+  if(lmMode){lm.flyToBounds(L.latLngBounds(pts).pad(.08),{paddingTopLeft:[30,topOff()+44],paddingBottomRight:[30,bottom+24],maxZoom:15,duration:.8});return;}
   const co=pts.map(p=>ll(...p));let c=d3.geoCentroid({type:'MultiPoint',coordinates:co});if(!c||!isFinite(c[0]))c=co[0];
   let th=0;for(const p of co)th=Math.max(th,d3.geoDistance(c,p));
   const top=topOff()+34,ah=Math.max(120,H-top-bottom-14),av=Math.min(ah,W-24);
@@ -382,8 +403,29 @@ const up=e=>{
   tap=null;P.delete(e.pointerId);};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{tap=null;P.delete(e.pointerId)});
 cv.addEventListener('wheel',e=>{e.preventDefault();stopAnim();zoomBy(Math.exp(-e.deltaY*0.0018));draw();},{passive:false});
-$('zin').onclick=()=>flyTo({R:Math.min(Rmax(),V.R*1.8)},300);$('zout').onclick=()=>flyTo({R:Math.max(Rmin(),V.R/1.8)},300);$('zall').onclick=()=>home(true);
-window.addEventListener('resize',()=>{const k=V.R/r0;size();V.R=Math.max(Rmin(),r0*k);if(V.R<=r0*1.01)V.cy=cy0();draw();fxSize();});
+$('zin').onclick=()=>lmMode?lm.zoomIn():flyTo({R:Math.min(Rmax(),V.R*1.8)},300);$('zout').onclick=()=>lmMode?lm.zoomOut():flyTo({R:Math.max(Rmin(),V.R/1.8)},300);$('zall').onclick=()=>home(true);
+window.addEventListener('resize',()=>{if(lm)lm.invalidateSize();const k=V.R/r0;size();V.R=Math.max(Rmin(),r0*k);if(V.R<=r0*1.01)V.cy=cy0();draw();fxSize();});
+
+/* ---------- närkarta (Leaflet, bara i hemmaplansfrågor) ---------- */
+let lm=null,lmL=null,lmMode=false;
+const STAR=`<svg width="40" height="40" viewBox="-20 -20 40 40"><circle r="12" fill="none" stroke="#00b6e6" stroke-width="3"><animate attributeName="r" values="10;19" dur="1.5s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.5s" repeatCount="indefinite"/></circle><path d="M0-15 4.4-4.8 15-4.6 6.6 2.2 9.5 13 0 6.7-9.5 13-6.6 2.2-15-4.6-4.4-4.8Z" fill="#00b6e6" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+function lmInit(){if(lm||!LOCAL_OK)return;
+  lm=L.map('lmap',{zoomControl:false,minZoom:8,maxZoom:17,zoomSnap:.25,worldCopyJump:false});
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'}).addTo(lm);
+  lmL=L.layerGroup().addTo(lm);lm.on('click',e=>onPick(e.latlng.lat,e.latlng.lng));}
+function setView(local){local=local&&LOCAL_OK;lmMode=local;$('lmap').hidden=!local;cv.hidden=local;ovl.style.display=local?'none':'';if(local){lmInit();lm.invalidateSize();}}
+function lmHome(fly){const b=LOC[G.q[0]];lm.setMaxBounds(L.latLngBounds(b).pad(.6));const o={paddingTopLeft:[12,topOff()+6],paddingBottomRight:[12,12]};if(fly)lm.flyToBounds(b,{...o,duration:.6});else lm.fitBounds(b,{...o,animate:false});lmDraw();}
+function pinIcon(p){return L.divIcon({className:'lmi',html:`<svg width="40" height="48" viewBox="-20 -44 40 48">${pinInner(p)}</svg>`,iconSize:[40,48],iconAnchor:[20,44]});}
+function lmDraw(){if(!lm)return;lmL.clearLayers();
+  if(G.reg&&G.reg.c)L.circle(G.reg.c,{radius:G.reg.r,color:'#0c86ad',weight:2.5,dashArray:'8 6',fillColor:'#1496be',fillOpacity:.12,interactive:false}).addTo(lmL);
+  if(G.target)L.geoJSON(G.target,{style:{color:'#fff',weight:2.5,fillColor:'#00bee9',fillOpacity:.6},interactive:false}).addTo(lmL);
+  for(const l of G.lines){L.polyline([l.a,l.b],{color:'#fff',weight:6,opacity:.85,dashArray:'2 9',lineCap:'round',interactive:false}).addTo(lmL);L.polyline([l.a,l.b],{color:l.c,weight:3,dashArray:'2 9',lineCap:'round',interactive:false}).addTo(lmL);}
+  for(const s of G.stars)L.marker(s,{icon:L.divIcon({className:'lmi',html:STAR,iconSize:[40,40],iconAnchor:[20,20]}),interactive:false}).addTo(lmL);
+  for(const p of G.pins)L.marker([p.lat,p.lon],{icon:pinIcon(p),interactive:false,keyboard:false}).addTo(lmL);}
+function lmHint(){const t=G.q[2];let h=0;for(const ch of G.q[1])h=(h*31+ch.charCodeAt(0))|0;
+  const a=(h%360)*Math.PI/180,off=0.012+((h>>>8)%10)*0.001;const c=[t[0]+off*Math.sin(a),t[1]+off*1.8*Math.cos(a)];
+  G.reg={c,r:4500};$('hintl').textContent='Ledtråd: platsen ligger inom ringen – en vinst ger nu 1 p';$('hintl').hidden=false;
+  lmDraw();lm.flyToBounds(L.latLng(c).toBounds(9000),{paddingTopLeft:[20,topOff()+10],paddingBottomRight:[20,20],duration:.6});}
 
 /* ---------- konfetti ---------- */
 const fx=$('fx'),cx=fx.getContext('2d');let parts=[],fxOn=false;
@@ -415,10 +457,10 @@ function qRegion(q){const t=q[2];
   if(typeof t==='string'){const c=d3.geoCentroid(geoOf(t));return regionOf(c[1],c[0]);}
   if(Array.isArray(t[0])){let la0=90,la1=-90,lo0=180,lo1=-180;for(const [la,lo] of t){la0=Math.min(la0,la);la1=Math.max(la1,la);lo0=Math.min(lo0,lo);lo1=Math.max(lo1,lo);}return regionOf((la0+la1)/2,(lo0+lo1)/2);}
   return regionOf(...t);}
-const km=d=>d<1?'Mitt i prick!':Math.round(d).toLocaleString('sv-SE')+' km';
+const km=d=>d<0.05?'Mitt i prick!':d<1?Math.round(d*1000/10)*10+' m':d<10?d.toFixed(1).replace('.',',')+' km':Math.round(d).toLocaleString('sv-SE')+' km';
 
 /* ---------- spelet ---------- */
-const G={mode:'local',names:['Spelare 1','Spelare 2'],score:[0,0],round:0,pool:[],q:null,turn:0,guess:[null,null],hints:[false,false],cur:null,phase:'start',hist:[],pins:[],stars:[],lines:[],regLabel:null,cats:new Set(CATS),base:0,
+const G={mode:'local',names:['Spelare 1','Spelare 2'],score:[0,0],round:0,pool:[],q:null,turn:0,guess:[null,null],hints:[false,false],cur:null,phase:'start',hist:[],pins:[],stars:[],lines:[],regLabel:null,cats:new Set(CATS.filter(c=>!LOC[c])),base:0,
   me:0,host:false,code:'',m:'',qs:[],myG:{},myH:{},opp:null,players:{}};
 const ROUNDS=5;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -427,6 +469,9 @@ const ini=n=>(String(n).trim()[0]||'?').toUpperCase();
 function done(){const n=G.hist.length,[a,b]=G.score;if(n>=ROUNDS)return a!==b;return Math.abs(a-b)>2*(ROUNDS-n);}
 
 function renderCats(){$('cats').innerHTML=CATS.map(c=>`<button aria-pressed="${G.cats.has(c)}" data-c="${esc(c)}" style="--b:${CC[c]}"><svg viewBox="0 0 24 24">${G.cats.has(c)?ICON[c]:ICON[c].replace(/#fff/g,'currentColor')}</svg>${esc(c)}</button>`).join('');}
+const WORLD=CATS.filter(c=>!LOC[c]),HOME=CATS.filter(c=>LOC[c]);
+if(LOCAL_OK&&HOME.length)$('pre').hidden=false;
+$('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.p;G.cats=new Set(p==='world'?WORLD:p==='home'?HOME:CATS);renderCats();};
 $('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;if(G.cats.has(c)){if(G.cats.size>1)G.cats.delete(c);}else G.cats.add(c);renderCats();};
 $('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;G.mode=b.dataset.m;for(const x of $('seg').children)x.setAttribute('aria-pressed',x===b);
   const on=G.mode==='online';$('localBox').hidden=on;$('go').hidden=on;$('onBox').hidden=!on;$('onGo').hidden=!on;};
@@ -437,12 +482,12 @@ function scoreUI(){
   const n=Math.max(ROUNDS,G.round);let h='';for(let i=0;i<n;i++){const r=G.hist[i];h+=`<i class="${!r&&i===G.round-1?'cur':''}" style="${r&&r.w>=0?'background:'+HEX[r.w]:r?'background:var(--mute)':''}"></i>`;}$('rd').innerHTML=h;
 }
 function clearMap(){G.pins=[];G.stars=[];G.lines=[];G.target=null;G.tline=null;clearHint();}
-function setQ(){const c=G.q[0];$('qb').style.setProperty('--b',CC[c]);$('qi').innerHTML=ICON[c];$('qcat').textContent=c;$('qname').textContent=G.q[1];const q=$('qcard');q.hidden=false;q.classList.remove('pop');void q.offsetWidth;q.classList.add('pop');}
+function setQ(){const c=G.q[0];$('qb').style.setProperty('--b',CC[c]);$('qi').innerHTML=ICON[c];$('qcat').textContent=c;$('qname').textContent=G.q[1];setView(isLocal(G.q));const q=$('qcard');q.hidden=false;q.classList.remove('pop');void q.offsetWidth;q.classList.add('pop');}
 
 /* --- ledtråd --- */
 function regPoly(n,w,s,e){const r=[];for(let x=w;x<e;x+=5)r.push([x,n]);for(let y=n;y>s;y-=5)r.push([e,y]);for(let x=e;x>w;x-=5)r.push([x,s]);for(let y=s;y<n;y+=5)r.push([w,y]);r.push(r[0]);
   let g={type:'Polygon',coordinates:[r]};if(d3.geoArea(g)>2*Math.PI)g={type:'Polygon',coordinates:[r.slice().reverse()]};return g;}
-function showHint(){const r=qRegion(G.q),[n,w,s,e]=REG[r];G.reg=regPoly(n,w,s,e);G.regLabel={t:r,at:[n-3,(w+e)/2]};
+function showHint(){if(lmMode){lmHint();return;}const r=qRegion(G.q),[n,w,s,e]=REG[r];G.reg=regPoly(n,w,s,e);G.regLabel={t:r,at:[n-3,(w+e)/2]};
   $('hintl').textContent=`Ledtråd: ${r} – en vinst ger nu 1 p`;$('hintl').hidden=false;fitPoints([[n,w],[n,e],[s,w],[s,e],[(n+s)/2,(w+e)/2]]);}
 function clearHint(){G.reg=null;G.regLabel=null;$('hintl').hidden=true;}
 $('hintB').onclick=()=>{if(G.phase!=='guess'||G.hints[G.turn])return;G.hints[G.turn]=true;if(G.mode==='online')G.myH={...G.myH,[G.round]:1};showHint();barUI();};
@@ -477,7 +522,11 @@ function barUI(){const i=G.turn;$('chip').style.setProperty('--c',col(i));$('loc
 function onTap(x,y){
   if(G.phase!=='guess')return;
   if(Math.hypot(x-W/2,y-V.cy)>V.R)return;setProj();const q=proj.invert([x,y]);if(!q||!isFinite(q[0])||!isFinite(q[1]))return;
-  G.cur=[+q[1].toFixed(3),+q[0].toFixed(3)];
+  onPick(q[1],q[0]);
+}
+function onPick(lat,lon){
+  if(G.phase!=='guess')return;
+  G.cur=[+lat.toFixed(5),+lon.toFixed(5)];
   const p={lat:G.cur[0],lon:G.cur[1],c:col(G.turn),t:ini(G.names[G.turn]),anim:true};G.pins=[p];draw();p.anim=false;barUI();
 }
 $('lock').onclick=()=>{
@@ -486,7 +535,7 @@ $('lock').onclick=()=>{
   G.guess[G.turn]=G.cur;G.cur=null;G.pins=[];
   if(!G.guess[1-G.turn]){G.turn=1-G.turn;handoff();}else reveal();
 };
-function roundResult(q,gs,hs){const r=gs.map(p=>measure(q,p));const d=r.map(x=>Math.round(x.d));const w=d[0]===d[1]?-1:(d[0]<d[1]?0:1);return {r,d,w,p:w<0?0:(hs[w]?1:2)};}
+function roundResult(q,gs,hs){const r=gs.map(p=>measure(q,p));const d=r.map(x=>Math.round(x.d*1000)/1000);const w=d[0]===d[1]?-1:(d[0]<d[1]?0:1);return {r,d,w,p:w<0?0:(hs[w]?1:2)};}
 function reveal(){
   G.phase='reveal';$('lock').hidden=true;$('hintB').hidden=true;clearHint();
   const {r,d,w,p}=roundResult(G.q,G.guess,G.hints);if(w>=0)G.score[w]+=p;
@@ -501,7 +550,7 @@ function reveal(){
   scoreUI();
   const youW=G.mode==='online'&&w===G.me;
   $('sT').textContent=w<0?'Oavgjort!':youW?'Du vinner omgången!':`${G.names[w]} vinner omgången`;
-  const how=typeof t==='string'?'0 km om nålen är inne i landet, annars till närmaste gräns.':Array.isArray(t[0])?'Avstånd till närmaste punkt längs linjen.':'Avstånd fågelvägen.';
+  const how=typeof t==='string'?(t.startsWith('L:')?'0 km om nålen är i sjön, annars till närmaste strand.':'0 km om nålen är inne i landet, annars till närmaste gräns.'):Array.isArray(t[0])?'Avstånd till närmaste punkt längs linjen.':'Avstånd fågelvägen.';
   $('sS').textContent=`${G.q[1]} · ${how}`;
   $('sR').innerHTML=[0,1].map(i=>`<div class="${w===i?'win':''}" style="--c:${col(i)}"><span class="av">${esc(ini(G.names[i]))}</span><b>${esc(G.names[i])}${G.hints[i]?'<small>ledtråd</small>':''}</b><span>${km(r[i].d)}</span>${w===i?`<span class="plus">+${p} p</span>`:''}</div>`).join('');
   $('next').textContent=done()?'Se slutresultat':'Nästa omgång';
@@ -522,7 +571,7 @@ function finish(){
   if(G.mode==='local'||w===G.me)setTimeout(()=>{confetti([HEX[w],'#00d1ff','#14c39a','#ff8a3d','#c9b8f2'],180);},250);
 }
 $('again').onclick=()=>{if(G.mode==='online'){if(G.host)newMatch(true);return;}G.base++;startMatch();};
-$('menu').onclick=()=>{leave();$('end').hidden=true;$('qcard').hidden=true;G.round=0;G.score=[0,0];G.hist=[];G.phase='start';scoreUI();$('start').hidden=false;};
+$('menu').onclick=()=>{setView(false);leave();$('end').hidden=true;$('qcard').hidden=true;G.round=0;G.score=[0,0];G.hist=[];G.phase='start';scoreUI();$('start').hidden=false;};
 $('go').onclick=startMatch;
 
 /* --- två mobiler (Firebase Realtime Database) --- */
@@ -617,7 +666,7 @@ try{const n=localStorage.getItem('nd-name');if(n)$('inMe').value=n;}catch(_){}
 renderCats();scoreUI();size();home();spinIdle();
 
 fetch('world.json').then(r=>r.json()).then(data=>{
-  LAND={type:'MultiPolygon',coordinates:data.land};C=data.countries;draw();
+  LAND={type:'MultiPolygon',coordinates:data.land};LAKES={type:'MultiPolygon',coordinates:data.lakes||[]};C=data.countries;draw();
   $('go').disabled=false;$('go').textContent='Starta match';$('create').disabled=false;$('joinB').disabled=false;
 }).catch(()=>{$('go').textContent='Globen kunde inte laddas';});
 }
